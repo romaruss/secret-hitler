@@ -1,0 +1,139 @@
+# Secret Hitler Online
+
+A modern, self-hosted implementation of the [Secret Hitler](https://www.secrethitler.com/) board game for 5–10 players. Rewritten in TypeScript with a fully server-authoritative game engine, Socket.IO state synchronization and optional email accounts backed by PostgreSQL.
+
+## Highlights
+
+- Complete rules engine (5–10 players, fascist powers, veto, term limits, forced policies, Hitler election and assassination victories).
+- Server-authoritative: clients only send intents, the server validates every move.
+- Full personalized snapshots (`game:state`) after every action, so reconnecting or refreshing is safe.
+- Lobby with automatic countdown and public/private knowledge tracking (investigations, fascist teammates, peeks).
+- In-game chat with typing indicators and a feedback endpoint.
+- Guest accounts out of the box; optional email registration with a 6-digit passcode (SMTP or console fallback).
+- Responsive vanilla TypeScript UI (no jQuery), built with Vite.
+
+## Stack
+
+| Layer    | Technology                                 |
+| -------- | ------------------------------------------ |
+| Runtime  | Node.js 20.11+ (ES Modules)                |
+| Server   | Fastify 5, Socket.IO 4                     |
+| Database | PostgreSQL 14+ (`pg` connection pool)      |
+| Client   | TypeScript, Vite 7                         |
+| Tooling  | ESLint 9 (flat config), Prettier, Vitest 4 |
+| Schema   | Zod 4, deterministic RNG via `seedrandom`  |
+
+## Quick start with Docker
+
+```bash
+cp .env.example .env            # optional: adjust ports/passwords/SMTP
+docker compose up --build
+```
+
+Open <http://localhost:3039>. The database schema is applied automatically on startup.
+
+To stop and remove the database volume as well:
+
+```bash
+docker compose down -v
+```
+
+## Local development
+
+Prerequisites: Node.js 20.11+ and a PostgreSQL 14+ database.
+
+```bash
+npm install
+cp .env.example .env
+# create the database and point DATABASE_URL at it
+npm run db:migrate
+npm run dev
+```
+
+`npm run dev` starts the API/socket server (tsx watch) and the Vite dev server together. Vite proxies the API and Socket.IO traffic to the backend; open the URL printed by Vite.
+
+### Production build
+
+```bash
+npm run build      # compiles server -> dist/server and client -> dist/client
+npm start          # serves API, sockets and static client on PORT
+```
+
+## Configuration
+
+Environment variables are validated with Zod at startup. See `.env.example`. `HOST_PORT` is read by Docker Compose only; inside the container the app always listens on `PORT=3000`.
+
+| Variable              | Default                                                         | Description                                                      |
+| --------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`            | `development`                                                   | `development`, `test` or `production`.                           |
+| `PORT`                | `3000`                                                          | HTTP port.                                                       |
+| `HOST`                | `0.0.0.0`                                                       | Bind address.                                                    |
+| `LOG_LEVEL`           | `info`                                                          | `debug`, `info`, `warn`, `error`.                                |
+| `PUBLIC_URL`          | `http://localhost:3039`                                         | Public origin; also enables HSTS/HTTPS upgrades when `https://`. |
+| `HOST_PORT`           | `3039`                                                          | Docker Compose host port mapped to container port 3000.          |
+| `DATABASE_URL`        | `postgres://secrethitler:change-me@localhost:5432/secrethitler` | PostgreSQL connection string.                                    |
+| `MIN_PLAYERS`         | `5`                                                             | Minimum players to start (3 allowed for quick testing).          |
+| `START_DELAY_SECONDS` | `30`                                                            | Countdown once enough players joined.                            |
+| `SMTP_HOST`           | unset                                                           | If unset, email passcodes are printed to the server log.         |
+| `SMTP_PORT`           | `587`                                                           | SMTP port.                                                       |
+| `SMTP_USER`           | unset                                                           | SMTP username.                                                   |
+| `SMTP_PASS`           | unset                                                           | SMTP password.                                                   |
+| `SMTP_FROM`           | `Secret Hitler Online <hello@example.com>`                      | Sender address.                                                  |
+
+If PostgreSQL is unreachable the server still starts: games work in memory, but accounts and stats are unavailable and a warning is logged.
+
+## Authentication
+
+- **Guest**: `POST /api/auth/guest` creates a temporary account and returns a token.
+- **Email registration**: `POST /api/auth/register` with `{ email, name }`.
+- **Email login**: `POST /api/auth/start` sends a 6-digit passcode, then `POST /api/auth/verify` with `{ email, code }` exchanges it for a token.
+
+Tokens are random 256-bit secrets; only their SHA-256 hash is stored, with a 30-day expiry. The browser keeps the token in `localStorage` and presents it during the Socket.IO handshake (`auth.token`). Usernames and emails are unique case-insensitively.
+
+## Scripts
+
+| Command              | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `npm run dev`        | Server + client in watch mode.                                  |
+| `npm run build`      | Build server and client for production.                         |
+| `npm start`          | Run the production server.                                      |
+| `npm test`           | Run the Vitest engine test suite.                               |
+| `npm run smoke`      | Play a full automated game against a running server (5 guests). |
+| `npm run typecheck`  | Type-check server and client.                                   |
+| `npm run lint`       | ESLint over the whole repository.                               |
+| `npm run format`     | Format with Prettier.                                           |
+| `npm run db:migrate` | Apply the SQL schema (idempotent).                              |
+
+## Project layout
+
+```
+shared/            Protocol types shared by server and client
+server/src/
+  auth/            Guest/email authentication, tokens, SMTP mailer
+  db/              Pool, schema.sql and migration runner
+  game/            Pure rules engine, deck, RNG, constants
+  http/            Fastify routes
+  rooms/           Room lifecycle, broadcasting, persistence
+  sockets/         Socket.IO wiring
+  index.ts         Application entry point
+client/src/
+  ui/              Welcome, lobby and game views
+  api.ts           Auth HTTP calls
+  socket.ts        Typed Socket.IO client
+  session.ts       Token storage
+server/tests/      Engine unit tests
+```
+
+## Game engine notes
+
+- Roles are dealt according to the official player-count distribution; Hitler knows their fascists only in games with 6 or fewer players.
+- Fascist powers by player count: peek/investigate/special election/bullet as in the board game; veto unlocks with the fifth fascist policy.
+- Term limits: the previous chancellor is always ineligible; the previous president is ineligible in games with more than 5 players.
+- Three failed elections enact the top policy and grant no power.
+- When fewer than three policies remain at the end of a legislative session, the remaining deck is shuffled together with the discard pile; the same check happens before revealing a forced policy.
+- A veto accepted by the president returns the policies to the deck and advances the turn; an override forces the chancellor to enact.
+- Hitler wins immediately when elected chancellor after three fascist policies, or when the fascists enact six policies. Liberals win with five liberal policies or by assassinating Hitler.
+
+## Differences from the original project
+
+This is a full rewrite of [romaruss/secret-hitler](https://github.com/romaruss/secret-hitler). It fixes the original's blocking issues (incompatible Socket.IO versions, broken static asset paths, reconnecting `pg.Client` per query), removes the hardcoded credentials, parameterizes every SQL query, escapes all user content, and moves game rules into a tested, framework-independent engine. The client no longer relies on jQuery and increments state locally; it renders immutable snapshots provided by the server.
