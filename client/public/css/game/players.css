@@ -1,96 +1,289 @@
 #players {
-	width: 100%;
-	min-height: 100%;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-
-	overflow-y: scroll;
-	-webkit-overflow-scrolling: touch;
+.player-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .player-slot {
-	box-sizing: border-box;
-	width: 50%;
-	padding: 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  float: none;
+  text-align: left;
+  color: var(--cream);
+  background: rgba(31, 29, 26, 0.72);
+  border: 1px solid rgba(247, 226, 192, 0.13);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.player-slot.choose {
-	border: 1px dashed #FFD556;
-	background-color: rgba(255,255,255, 0.5);
-	cursor: pointer;
-}
-.player-slot.choose:hover {
-	border-style: solid;
-	background-color: rgba(255,255,255, 0.25);
-}
-
-.player-slot.elect .avatar {
-	box-shadow: 0 0 32px #FFD556;
+.player-slot .contents {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .player-slot .details {
-	float: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .player-slot h2 {
-	font-weight: 300;
-	margin: 0 8px;
-	display: inline;
-}
-.player-slot .chat {
-	margin: 4px 8px;
-	font-style: italic;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cream);
 }
 
-.player-slot.killed {
-	opacity: 0.5;
-	background-color: #E3644F;
+.player-slot .chat {
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-style: italic;
+  color: rgba(247, 226, 192, 0.62);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-slot .chat:empty {
+  display: none;
 }
 
 .icon {
-	display: inline-block;
-}
-.typing {
-	font-size: 1.3em;
-}
-.talking {
-	font-size: 1.7em;
-	line-height: 0;
+  display: inline-block;
 }
 
-.right .details {
-	display: flex;
-	flex-direction: row-reverse;
+.typing,
+.talking {
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.player-slot.local {
+  border-color: rgba(255, 213, 86, 0.42);
+}
+
+.player-slot.local h2::after {
+  margin-left: 6px;
+  padding: 1px 5px;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(255, 213, 86, 0.4);
+  border-radius: 999px;
+  content: 'You';
+  vertical-align: middle;
+}
+
+.player-slot.elect {
+  border-color: rgba(255, 213, 86, 0.7);
+  background: rgba(61, 53, 32, 0.76);
+}
+
+.player-slot.elect .avatar {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 20px rgba(255, 213, 86, 0.5);
+}
+
+.player-slot.choose {
+  cursor: pointer;
+  border-color: var(--gold);
+  background: rgba(255, 213, 86, 0.13);
+  box-shadow:
+    0 0 0 1px rgba(255, 213, 86, 0.35),
+    0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.player-slot.choose:hover {
+  background: rgba(255, 213, 86, 0.22);
+  transform: translateY(-2px);
+}
+
+.player-slot.killed {
+  opacity: 0.52;
+  background: rgba(156, 7, 1, 0.24);
+  border-color: rgba(227, 100, 79, 0.32);
+}
+
+.player-slot.killed h2 {
+  text-decoration: line-through;
+}
+
+.player-slot.killed .avatar {
+  filter: grayscale(1);
+}
+
+.player-slot.disconnected {
+  border-style: dashed;
 }
 
 /* AVATARS */
 
 .avatar {
-	position: relative;
-	box-sizing: border-box;
-	width: 80px;
-	height: 80px;
-	border-radius: 50%;
-	border: 2px solid #F7E2C0;
+  position: relative;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  background-color: var(--charcoal);
+  background-image: url(/image/unknown.png);
+  background-position: center;
+  background-size: cover;
+  border: 2px solid rgba(247, 226, 192, 0.3);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
 
-	background-image: url(/image/unknown.png);
-	background-size: cover;
+.avatar.fascist {
+  background-color: var(--red);
+  border-color: var(--coral);
+}
+
+.avatar.liberal {
+  background-color: var(--blue);
+  border-color: var(--teal);
+}
+
+.avatar.liberal.image {
+  background-image: url(/image/liberal.png);
+}
+
+.avatar.fascist.image {
+  background-image: url(/image/fascist.png);
+}
+
+.avatar.hitler.image {
+  background-image: url(/image/hitler.png);
 }
 
 .avatar .vote {
-	position: absolute;
-	bottom: -2px;
-	left: 0;
-	right: 0;
-	border: 1px solid #383633;
-	text-align: center;
-	background-color: #F7E2C0;
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  padding: 1px 6px;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
 }
 
-@media (max-width: 719px) {
-	.player-slot {
-		width: 100%;
-	}
+.avatar .vote.yes {
+  background: var(--teal);
+}
+
+.avatar .vote.no {
+  background: var(--coral);
+  color: var(--cream-strong);
+}
+
+@media (min-width: 560px) and (max-width: 999px) {
+  .player-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 999px) {
+  #players {
+    margin-top: 2px;
+  }
+
+  .player-section {
+    gap: 6px;
+  }
+
+  .player-slot {
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+
+  .avatar {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .player-slot h2 {
+    font-size: 0.74rem;
+  }
+
+  .player-slot .chat {
+    display: none;
+  }
+
+  .typing,
+  .talking {
+    font-size: 0.7rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  #players {
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  .player-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(260px, 22vw);
+    pointer-events: auto;
+  }
+
+  .player-section:not(.bottom) {
+    left: 0;
+  }
+
+  .player-section.bottom {
+    right: 0;
+  }
+
+  .player-slot {
+    pointer-events: auto;
+  }
 }

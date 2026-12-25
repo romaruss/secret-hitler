@@ -1,3 +1,144 @@
 #s-lobby {
-	text-align: center;
+  padding: clamp(18px, 5vw, 64px) clamp(12px, 4vw, 24px);
+  overflow-y: auto;
+  text-align: center;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 213, 86, 0.13), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(227, 100, 79, 0.16), transparent 36%),
+    var(--charcoal-deep);
+  -webkit-overflow-scrolling: touch;
+}
+
+.lobby-card {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 44px);
+  color: var(--ink);
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+  animation: fade-up 0.32s ease both;
+}
+
+.lobby-card .kicker {
+  color: var(--blue);
+}
+
+.lobby-card h1 {
+  margin-bottom: 8px;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  color: var(--ink);
+}
+
+.lobby-card h2 {
+  margin-bottom: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(33, 31, 28, 0.66);
+}
+
+#lobby-player-summary {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+#lobby-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 0 auto 24px;
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: rgba(46, 108, 135, 0.12);
+  border: 1px solid rgba(46, 108, 135, 0.2);
+  border-radius: 999px;
+}
+
+#lobby-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+#lobby-players:empty::before {
+  grid-column: 1 / -1;
+  padding: 26px 16px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-align: center;
+  color: rgba(33, 31, 28, 0.55);
+  border: 1px dashed rgba(33, 31, 28, 0.22);
+  border-radius: 16px;
+  content: 'Waiting for the first player...';
+}
+
+.lobby-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(33, 31, 28, 0.12);
+  border-radius: 16px;
+  animation: fade-up 0.25s ease both;
+}
+
+.lobby-avatar {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  background: var(--ink);
+  border-radius: 50%;
+  place-items: center;
+}
+
+.lobby-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-ready {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1d6b4f;
+  background: rgba(98, 194, 160, 0.2);
+  border: 1px solid rgba(29, 107, 79, 0.18);
+  border-radius: 999px;
+}
+
+@media (max-width: 560px) {
+  .lobby-card {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+
+  #lobby-players {
+    grid-template-columns: 1fr;
+  }
 }

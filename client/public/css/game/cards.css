@@ -1,61 +1,269 @@
-.card {
-	border-radius: 3px;
-	box-sizing: border-box;
-	overflow: hidden;
-}
-
 #player-cards {
-	position: fixed;
-	bottom: 44px;
-	left: 0;
-	right: 0;
-	text-align: center;
-	z-index: 900;
+  position: fixed;
+  right: 0;
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  text-align: center;
+  pointer-events: none;
 }
 
-#player-cards .card {
-	position: relative;
-	bottom: -96px;
-	padding-top: 24px;
-	display: inline-block;
-	width: 192px;
-	height: 192px;
+#player-cards > div {
+  pointer-events: auto;
+}
 
-	margin: 0 4px;
-	border: 1px dashed rgba(0,0,0, 0.1);	
+#cards-position {
+  display: none !important;
+}
 
-	max-width: 45%;
-	background-color: #F7E2C0;
-	box-shadow: 0 8px 16px rgba(0,0,0, 0.75);
+.card {
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 #player-cards .description {
-	font-size: 0.75em;
+  margin-bottom: 4px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(33, 31, 28, 0.58);
 }
 
-#player-cards .policy {
-	width: 128px;
-	font-size: 1.4em;
-	background-size: contain;
-}
-div.policy {
-	border-radius: 12%/9%;
-}
-
-#cards-vote .card, #player-cards .policy {
-	cursor: pointer;	
+#cards-role {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  animation: fade-up 0.25s ease both;
 }
 
-.card.selected {
-	bottom: -46px !important;
-	z-index: 9000;
+#cards-role .card {
+  min-width: 132px;
+  padding: 9px 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: 4px solid rgba(33, 31, 28, 0.22);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
 }
 
-#veto-request span {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	margin-top: 16px;
+#cards-role .card.liberal {
+  border-top-color: var(--teal);
+}
+
+#cards-role .card.fascist {
+  border-top-color: var(--coral);
+}
+
+#cards-role .card.hitler {
+  border-top-color: var(--red);
+}
+
+#player-cards #cards-role .label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+#cards-vote,
+#cards-veto,
+#cards-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+#cards-vote .card,
+#cards-veto .card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+#cards-vote .card {
+  width: min(180px, 41vw);
+  min-height: 108px;
+  padding: 16px;
+  animation: fade-up 0.22s ease both;
+}
+
+#cards-vote .card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  color: var(--cream-strong);
+}
+
+#card-ja {
+  background: linear-gradient(150deg, #245a72, #3c9f93);
+  border-color: var(--teal);
+}
+
+#card-nein {
+  background: linear-gradient(150deg, #760500, #e3644f);
+  border-color: var(--coral);
+}
+
+#cards-vote .card:hover,
+#cards-veto .card:hover,
+#cards-policy .card.policy:hover {
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+  transform: translateY(-6px);
+}
+
+#cards-veto .card {
+  width: min(210px, 43vw);
+  min-height: 104px;
+  padding: 16px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cream-strong);
+  animation: fade-up 0.22s ease both;
+}
+
+#veto-approve {
+  background: linear-gradient(150deg, #245a72, #3c9f93);
+  border-color: var(--teal);
+}
+
+#veto-override {
+  background: linear-gradient(150deg, #760500, #e3644f);
+  border-color: var(--coral);
+}
+
+#cards-policy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 14px);
+}
+
+#cards-policy:not(:empty) {
+  animation: fade-up 0.22s ease both;
+}
+
+#cards-policy .card.policy {
+  width: clamp(96px, 22vw, 132px);
+  height: clamp(148px, 33vw, 200px);
+  cursor: pointer;
+  background-color: var(--cream);
+  background-position: center;
+  background-size: cover;
+  border: 3px solid rgba(255, 255, 255, 0.36);
+  border-radius: 14px;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#cards-policy .card.policy.liberal {
+  border-color: var(--teal);
+}
+
+#cards-policy .card.policy.fascist {
+  border-color: var(--coral);
+}
+
+#cards-policy .card.veto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: linear-gradient(150deg, #2b2824, #4a443b);
+  border: 2px dashed var(--gold);
+}
+
+#cards-policy .card.veto span {
+  position: static;
+  margin: 0;
+}
+
+#cards-options:empty {
+  display: none;
+}
+
+#cards-options button {
+  width: auto;
+  min-width: min(280px, 82vw);
+  margin: 0;
+}
+
+@media (max-width: 999px) {
+  #player-cards {
+    gap: 6px;
+    padding: 8px 8px 10px;
+  }
+
+  #cards-role {
+    gap: 6px;
+  }
+
+  #cards-role .card {
+    min-width: 112px;
+    padding: 7px 11px;
+    border-radius: 11px;
+  }
+
+  #player-cards .description {
+    font-size: 0.5rem;
+  }
+
+  #player-cards #cards-role .label {
+    font-size: 0.88rem;
+  }
+
+  #cards-vote .card {
+    width: min(160px, 41vw);
+    min-height: 92px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  #cards-veto .card {
+    width: min(170px, 43vw);
+    min-height: 84px;
+    padding: 12px;
+    font-size: 0.7rem;
+    border-radius: 12px;
+  }
+
+  #cards-policy .card.policy {
+    width: clamp(92px, 26vw, 116px);
+    height: clamp(138px, 38vw, 174px);
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  #cards-policy .card.veto {
+    font-size: 0.7rem;
+  }
 }

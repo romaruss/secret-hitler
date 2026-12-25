@@ -43,9 +43,12 @@ export const createLobby = (): { render: (state: LobbySnapshot) => void; reset: 
 
     clear(list);
     state.players.forEach((player, index) => {
-      const side = index % 2 === 0 ? 'left' : 'right';
-      const slot = el('div', { className: `player-slot ${side}` });
-      slot.append(el('h2', { text: player.name }));
+      const slot = el('div', { className: 'lobby-player' });
+      slot.append(
+        el('span', { className: 'lobby-avatar', text: String(index + 1).padStart(2, '0') }),
+        el('span', { className: 'lobby-name', text: player.name }),
+        el('span', { className: 'lobby-ready', text: 'Seated' }),
+      );
       list.append(slot);
     });
 

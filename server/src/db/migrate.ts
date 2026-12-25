@@ -1,24 +1,26 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { pool } from './pool.js';
+import { closeDatabase, databaseDriver, execScript } from './index.js';
 import { logger } from '../logger.js';
 
-const schemaPath = fileURLToPath(new URL('./schema.sql', import.meta.url));
+const schemaFile = databaseDriver === 'sqlite' ? 'schema.sqlite.sql' : 'schema.postgres.sql';
+const schemaPath = fileURLToPath(new URL(`./${schemaFile}`, import.meta.url));
 
 export const migrate = async (): Promise<void> => {
   const sql = await readFile(schemaPath, 'utf8');
-  await pool.query(sql);
-  logger.info('Database schema is up to date');
+  await execScript(sql);
+  logger.info(`Database schema is up to date (${databaseDriver})`);
 };
 
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 
 if (isMain) {
   migrate()
-    .then(() => pool.end())
+    .then(() => closeDatabase())
     .then(() => process.exit(0))
-    .catch((error) => {
+    .catch(async (error) => {
       logger.error('Migration failed', error);
+      await closeDatabase().catch(() => undefined);
       process.exit(1);
     });
 }

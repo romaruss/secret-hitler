@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { AuthResult, PublicUser } from '../../../shared/protocol.js';
-import { query, queryOne } from '../db/pool.js';
+import { nowIso, query, queryOne } from '../db/index.js';
 import { logger } from '../logger.js';
 import { getMailer } from './mailer.js';
 import { generatePasscode, generateToken, hashSecret, hashToken, verifySecret } from './crypto.js';
@@ -24,19 +24,19 @@ interface UserRow {
   id: number;
   name: string;
   email: string;
-  is_guest: boolean;
+  is_guest: boolean | number;
 }
 
 interface UserWithPasscodeRow extends UserRow {
   passcode_hash: string | null;
-  passcode_expires: Date | null;
+  passcode_expires: Date | string | null;
   passcode_attempts: number;
 }
 
 const toPublicUser = (row: UserRow): PublicUser => ({
   id: row.id,
   name: row.name,
-  guest: row.is_guest,
+  guest: Boolean(row.is_guest),
 });
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
@@ -59,24 +59,25 @@ const assertAllowedName = (name: string): void => {
 
 const issueToken = async (userId: number): Promise<string> => {
   const token = generateToken();
-  const expires = new Date(Date.now() + TOKEN_TTL_MS);
+  const expires = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
+  const now = nowIso();
   await query(
     `UPDATE users
-        SET auth_token_hash = $1, auth_token_expires = $2, last_seen_at = now(), updated_at = now()
-      WHERE id = $3`,
-    [hashToken(token), expires, userId],
+        SET auth_token_hash = ?, auth_token_expires = ?, last_seen_at = ?, updated_at = ?
+      WHERE id = ?`,
+    [hashToken(token), expires, now, now, userId],
   );
   return token;
 };
 
 const createPasscode = async (row: UserRow): Promise<void> => {
   const passcode = generatePasscode();
-  const expires = new Date(Date.now() + PASSCODE_TTL_MS);
+  const expires = new Date(Date.now() + PASSCODE_TTL_MS).toISOString();
   await query(
     `UPDATE users
-        SET passcode_hash = $1, passcode_expires = $2, passcode_attempts = 0, updated_at = now()
-      WHERE id = $3`,
-    [hashSecret(passcode), expires, row.id],
+        SET passcode_hash = ?, passcode_expires = ?, passcode_attempts = 0, updated_at = ?
+      WHERE id = ?`,
+    [hashSecret(passcode), expires, nowIso(), row.id],
   );
   const mailer = await getMailer();
   await mailer.sendPasscode(row.email, row.name, passcode);
@@ -85,21 +86,25 @@ const createPasscode = async (row: UserRow): Promise<void> => {
 export const loginGuest = async (): Promise<AuthResult> => {
   const email = `guest-${randomBytes(8).toString('hex')}@guest.local`;
   const inserted = await queryOne<UserRow>(
-    `INSERT INTO users (email, is_guest) VALUES ($1, true) RETURNING id, email, is_guest, name`,
-    [email],
+    `INSERT INTO users (email, is_guest) VALUES (?, ?) RETURNING id, email, is_guest, name`,
+    [email, true],
   );
   if (!inserted) {
     throw new AuthError('Could not create guest account', 500);
   }
   const name = `guest${inserted.id}`;
-  await query(`UPDATE users SET name = $1, updated_at = now() WHERE id = $2`, [name, inserted.id]);
+  await query(`UPDATE users SET name = ?, updated_at = ? WHERE id = ?`, [
+    name,
+    nowIso(),
+    inserted.id,
+  ]);
   const token = await issueToken(inserted.id);
   return { token, user: { id: inserted.id, name, guest: true } };
 };
 
 export const startEmailLogin = async (email: string): Promise<{ registered: boolean }> => {
   const row = await queryOne<UserRow>(
-    `SELECT id, name, email, is_guest FROM users WHERE lower(email) = $1`,
+    `SELECT id, name, email, is_guest FROM users WHERE lower(email) = ?`,
     [email],
   );
   if (!row || row.is_guest) {
@@ -113,7 +118,7 @@ export const registerEmail = async (email: string, name: string): Promise<AuthRe
   assertAllowedName(name);
 
   const existing = await queryOne<{ email: string; name: string | null }>(
-    `SELECT email, name FROM users WHERE lower(email) = $1 OR lower(name) = lower($2) LIMIT 1`,
+    `SELECT email, name FROM users WHERE lower(email) = ? OR lower(name) = lower(?) LIMIT 1`,
     [email, name],
   );
   if (existing) {
@@ -122,9 +127,9 @@ export const registerEmail = async (email: string, name: string): Promise<AuthRe
   }
 
   const inserted = await queryOne<UserRow>(
-    `INSERT INTO users (email, name, is_guest) VALUES ($1, $2, false)
+    `INSERT INTO users (email, name, is_guest) VALUES (?, ?, ?)
        RETURNING id, name, email, is_guest`,
-    [email, name],
+    [email, name, false],
   );
   if (!inserted) {
     throw new AuthError('Could not create account', 500);
@@ -137,7 +142,7 @@ export const registerEmail = async (email: string, name: string): Promise<AuthRe
 export const verifyPasscode = async (email: string, passcode: string): Promise<AuthResult> => {
   const row = await queryOne<UserWithPasscodeRow>(
     `SELECT id, name, email, is_guest, passcode_hash, passcode_expires, passcode_attempts
-       FROM users WHERE lower(email) = $1`,
+       FROM users WHERE lower(email) = ?`,
     [email],
   );
   if (!row) {
@@ -146,19 +151,20 @@ export const verifyPasscode = async (email: string, passcode: string): Promise<A
   if (row.passcode_attempts >= MAX_PASSCODE_ATTEMPTS) {
     throw new AuthError('Too many attempts. Request a new passcode.');
   }
-  if (!row.passcode_expires || row.passcode_expires.getTime() < Date.now()) {
+  const passcodeExpires = row.passcode_expires ? new Date(row.passcode_expires) : null;
+  if (!passcodeExpires || passcodeExpires.getTime() < Date.now()) {
     throw new AuthError('Passcode expired. Request a new one.');
   }
   if (!verifySecret(passcode, row.passcode_hash)) {
     await query(
-      `UPDATE users SET passcode_attempts = passcode_attempts + 1, updated_at = now() WHERE id = $1`,
-      [row.id],
+      `UPDATE users SET passcode_attempts = passcode_attempts + 1, updated_at = ? WHERE id = ?`,
+      [nowIso(), row.id],
     );
     throw new AuthError('Passcode incorrect');
   }
 
   await query(
-    `UPDATE users SET passcode_hash = NULL, passcode_expires = NULL, passcode_attempts = 0 WHERE id = $1`,
+    `UPDATE users SET passcode_hash = NULL, passcode_expires = NULL, passcode_attempts = 0 WHERE id = ?`,
     [row.id],
   );
   const token = await issueToken(row.id);
@@ -172,13 +178,13 @@ export const authenticateToken = async (token: string): Promise<PublicUser | nul
   const row = await queryOne<UserRow>(
     `SELECT id, name, email, is_guest
        FROM users
-      WHERE auth_token_hash = $1 AND auth_token_expires > now()`,
-    [hashToken(token)],
+      WHERE auth_token_hash = ? AND auth_token_expires > ?`,
+    [hashToken(token), nowIso()],
   );
   if (!row) {
     return null;
   }
-  await query(`UPDATE users SET last_seen_at = now() WHERE id = $1`, [row.id]);
+  await query(`UPDATE users SET last_seen_at = ? WHERE id = ?`, [nowIso(), row.id]);
   return toPublicUser(row);
 };
 
@@ -189,8 +195,9 @@ export const incrementStat = async (
   if (userIds.length === 0) {
     return;
   }
+  const placeholders = userIds.map(() => '?').join(', ');
   await query(
-    `UPDATE users SET games_${stat} = games_${stat} + 1, updated_at = now() WHERE id = ANY($1::bigint[])`,
-    [userIds],
+    `UPDATE users SET games_${stat} = games_${stat} + 1, updated_at = ? WHERE id IN (${placeholders})`,
+    [nowIso(), ...userIds],
   );
 };

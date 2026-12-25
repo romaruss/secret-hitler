@@ -1,165 +1,296 @@
 #board-container {
-	position: absolute;
-	z-index: -1;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
-	margin: auto;
+  position: relative;
+  z-index: 1;
+  order: 1;
+  flex-shrink: 0;
+  width: min(760px, 100%);
+  aspect-ratio: 3 / 2;
+  margin: 0 auto 14px;
+}
 
-	width: 720px;
-	max-width: 100vw;
-	height: 480px;
-	max-height: 67vw;
+@media (min-width: 1000px) {
+  #board-container {
+    width: min(720px, calc(100vw - 500px), calc((100dvh - 260px) * 1.5));
+    margin: auto;
+  }
 }
 
 #board {
-	width: 100%;
-	height: 100%;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-	border-radius: 4px;
-	overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(155deg, #393530, #23211e);
+  border: 1px solid rgba(255, 213, 86, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .board-component {
-	box-sizing: border-box;
-	width: 100%;
-	height: 33.34%;
-	padding: 8px 3px;
-
-	display: flex;
-	flex-direction: row;
-	justify-content: space-around;
-	align-items: stretch;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(4px, 0.8vw, 9px);
+  width: 100%;
+  height: 33.3333%;
+  padding: clamp(6px, 1.2vw, 12px);
 }
 
-/* PLACEHOLDERS */
-
-.policy-placeholder {
-	box-sizing: border-box;
-	position: relative;
-	height: 100%;
-	width: 15%;
-	border: 2px solid;
-	padding: 1%;
-	text-align: center;
-}
-
-.policy-placeholder .detail {
-	position: absolute;
-	bottom: 6px;
-	left: 6px;
-	right: 6px;
-	font-size: 0.8em;
-}
-
-.policy-placeholder .policy {
-	width: 100%;
-	height: 100%;
-	background-size: contain;
-	background-position: center;
-	box-sizing: border-box;
-	border: 1px solid;
-}
-
-.policy-placeholder.victory {
-	background-size: contain;
-	background-position: center;
-	background-repeat: no-repeat;
-}
-
-.policy-placeholder.victory.liberal {
-	background-image: url(/image/liberal-victory.png);
-}
-.policy-placeholder.victory.fascist {
-	background-image: url(/image/fascist-victory.png);
-}
-
-/* POLICIES */
-
-#board-policy-piles .policy {
-	box-shadow: 2px -1px 4px rgba(0, 0, 0, 0.5);
+#board-fascist {
+  order: 1;
+  background: linear-gradient(90deg, rgba(156, 7, 1, 0.24), rgba(227, 100, 79, 0.1));
+  border-bottom: 1px solid rgba(247, 226, 192, 0.1);
 }
 
 #board-policy-piles {
-	margin: auto;
-	justify-content: center;
-	padding: 8px 4px;
-	background-color: #9E927C;
+  order: 2;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  padding: clamp(6px, 1.2vw, 12px) clamp(8px, 2vw, 18px);
+  background: rgba(247, 226, 192, 0.05);
+  border-bottom: 1px solid rgba(247, 226, 192, 0.1);
 }
+
+#board-liberal {
+  order: 3;
+  background: linear-gradient(90deg, rgba(46, 108, 135, 0.16), rgba(120, 202, 215, 0.12));
+}
+
+/* POLICY SLOTS */
+
+.policy-placeholder {
+  position: relative;
+  display: flex;
+  flex: 0 1 14.5%;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.16);
+  border: 2px dashed rgba(247, 226, 192, 0.26);
+  border-radius: 12px;
+}
+
+.policy-placeholder.fascist {
+  background: rgba(156, 7, 1, 0.16);
+  border-color: rgba(227, 100, 79, 0.52);
+}
+
+.policy-placeholder.liberal {
+  background: rgba(46, 108, 135, 0.16);
+  border-color: rgba(120, 202, 215, 0.52);
+}
+
+.policy-placeholder.danger {
+  border-style: solid;
+}
+
+.policy-placeholder.victory.liberal {
+  background-image: url(/image/liberal-victory.png);
+  background-position: center;
+  background-size: cover;
+}
+
+.policy-placeholder.victory.fascist {
+  background-image: url(/image/fascist-victory.png);
+  background-position: center;
+  background-size: cover;
+}
+
+.policy-placeholder .detail {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  overflow: hidden;
+  font-size: clamp(6px, 0.95vw, 9.5px);
+  font-weight: 600;
+  line-height: 1.14;
+  text-align: center;
+  text-wrap: balance;
+  color: rgba(247, 226, 192, 0.78);
+}
+
+.policy-placeholder:not(.card-pile) > .policy {
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.38);
+}
+
+.policy.image.liberal {
+  background-color: var(--blue);
+  background-image: url(/image/liberal.png);
+}
+
+.policy.image.fascist {
+  background-color: var(--red);
+  background-image: url(/image/fascist.png);
+}
+
+/* PILES */
 
 .card-pile {
-	background-color: #383633;
-	padding-bottom: 2%;
-}
-
-.pile-label {
-	color: #F7E2C0;
-	font-size: 0.5em;
-	font-weight: 100;
-	letter-spacing: 3px;
-	position: absolute;
-	bottom: 1px;
-	left: 0;
-	right: 0;
+  position: relative;
+  display: flex;
+  flex: 0 0 15%;
+  flex-direction: column;
+  max-width: 110px;
+  height: 100%;
+  padding: 5px 5px 4px;
+  overflow: hidden;
+  background: rgba(31, 29, 26, 0.78);
+  border: 1px solid rgba(247, 226, 192, 0.22);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .pile-cards {
-	font-size: 3em;
-	font-weight: 200;
-	background-color: #F7E2C0;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3.4vw, 34px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 7px;
+  box-shadow:
+    2px -2px 0 rgba(247, 226, 192, 0.34),
+    4px -4px 0 rgba(247, 226, 192, 0.16);
 }
 
-/* TRACKER */
+.pile-label {
+  padding-top: 4px;
+  font-size: clamp(6px, 0.9vw, 9px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-align: center;
+  color: var(--gold);
+}
+
+/* ELECTION TRACKER */
 
 #election-tracker {
-	position: relative;
-	width: 50%;
-	margin: 0 16px;
-
-	display: flex;
-	flex-direction: row;
-	justify-content: space-around;
-	align-items: center;
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px) 0 clamp(12px, 1.7vw, 18px);
 }
 
-.tracker-slot {
-	width: 72px;
-	height: 72px;
-	max-width: 8vw;
-	max-height: 8vw;
-
-	box-sizing: border-box;
-/* 	margin: 20px; */
-	border-radius: 50%;
-	border: 4px solid #62C2A0;
-}
-
-.tracker-slot.selected {
-	background-color: #62C2A0;
-}
-
-#tracker-title, #tracker-description {
-	position: absolute;
-	left: 0;
-	right: 0;
-	width: 100%;
-	text-align: center;
+#tracker-title,
+#tracker-description {
+  position: absolute;
+  right: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
 }
 
 #tracker-title {
-	top: 0;
-	font-size: 1.4em;
-	font-weight: 100;
-	letter-spacing: 0.15vw;
+  top: 0;
+  font-size: clamp(7px, 1.05vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold);
 }
 
 #tracker-description {
-	bottom: 0;
-	font-size: 0.7em;
+  bottom: 0;
+  font-size: clamp(6px, 0.85vw, 9px);
+  font-weight: 500;
+  line-height: 1.12;
+  color: rgba(247, 226, 192, 0.62);
+}
+
+.tracker-slot {
+  width: clamp(22px, 4.4vw, 52px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.15), transparent 55%),
+    rgba(0, 0, 0, 0.28);
+  border: 2px solid rgba(120, 202, 215, 0.6);
+  border-radius: 50%;
+}
+
+.tracker-slot.selected {
+  background: radial-gradient(circle at 35% 30%, #c3f5ec, #3c9f93);
+  border-color: var(--cream);
+  box-shadow: 0 0 18px rgba(120, 202, 215, 0.55);
+}
+
+@media (max-width: 999px) {
+  #board {
+    border-radius: 16px;
+  }
+
+  .board-component {
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .policy-placeholder {
+    padding: 2px;
+    border-width: 1.5px;
+    border-radius: 8px;
+  }
+
+  .policy-placeholder .detail {
+    right: 2px;
+    bottom: 2px;
+    left: 2px;
+    font-size: clamp(5.5px, 1.5vw, 8px);
+  }
+
+  .policy-placeholder .policy {
+    border-radius: 5px;
+  }
+
+  #board-policy-piles {
+    gap: 6px;
+    padding: 5px 7px;
+  }
+
+  .card-pile {
+    padding: 3px 3px 2px;
+    border-radius: 8px;
+  }
+
+  .pile-cards {
+    border-radius: 5px;
+  }
+
+  .pile-label {
+    padding-top: 2px;
+    font-size: 5.5px;
+  }
+
+  #tracker-title {
+    font-size: 6.5px;
+    letter-spacing: 0.1em;
+  }
+
+  #tracker-description {
+    font-size: 5.5px;
+  }
+
+  .tracker-slot {
+    border-width: 1.5px;
+  }
 }

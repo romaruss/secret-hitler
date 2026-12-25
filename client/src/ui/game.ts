@@ -353,8 +353,15 @@ export const createGame = (): GameView => {
       'cards-options',
     ];
 
-    $('#card-role .label')!.textContent = roleLabel(snapshot.you.role);
-    $('#card-party .label')!.textContent = snapshot.you.party === 'liberal' ? 'Liberal' : 'Fascist';
+    const roleCard = must('card-role');
+    roleCard.classList.remove('liberal', 'fascist', 'hitler');
+    roleCard.classList.add(...roleClass(snapshot.you.role).split(' '));
+    roleCard.querySelector('.label')!.textContent = roleLabel(snapshot.you.role);
+    const partyCard = must('card-party');
+    partyCard.classList.remove('liberal', 'fascist');
+    partyCard.classList.add(snapshot.you.party);
+    partyCard.querySelector('.label')!.textContent =
+      snapshot.you.party === 'liberal' ? 'Liberal' : 'Fascist';
 
     clear(must('cards-options'));
     const visible = new Set<string>();
@@ -507,6 +514,7 @@ export const createGame = (): GameView => {
     if (recordedVote != null) {
       vote.style.display = '';
       vote.textContent = recordedVote ? 'Ja!' : 'Nein!';
+      vote.classList.add(recordedVote ? 'yes' : 'no');
     } else if (snapshot.phase === 'voting' && snapshot.votedUids.includes(player.uid)) {
       vote.style.display = '';
       vote.textContent = 'voted';

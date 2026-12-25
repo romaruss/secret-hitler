@@ -14,9 +14,6 @@ const setError = (message: string): void => {
   const node = byId('signin-error');
   if (node) {
     node.textContent = message;
-    node.style.color = '#9C0701';
-    node.style.minHeight = '1.2em';
-    node.style.marginTop = '12px';
   }
 };
 
@@ -122,6 +119,10 @@ export const initWelcome = (onAuthenticated: (result: AuthResult) => void): void
       setError(error instanceof ApiError ? error.message : 'Could not create the account');
     }
   };
+
+  byId('signin-email-submit')?.addEventListener('click', () => void submitEmail());
+  byId('signin-passkey-submit')?.addEventListener('click', () => void submitPasskey());
+  byId('signin-register-submit')?.addEventListener('click', () => void submitRegister());
 
   emailInput?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {

@@ -1,5 +1,5 @@
 import { authenticateToken } from '../auth/service.js';
-import { query } from '../db/pool.js';
+import { query } from '../db/index.js';
 import { logger } from '../logger.js';
 import type { RoomManager } from '../rooms/manager.js';
 import type { GameServer, GameSocket } from '../rooms/room.js';
@@ -117,7 +117,7 @@ export const registerSockets = (io: GameServer, rooms: RoomManager): void => {
       }
       try {
         await query(
-          `INSERT INTO feedback (user_id, username, report_type, feedback) VALUES ($1, $2, $3, $4)`,
+          `INSERT INTO feedback (user_id, username, report_type, feedback) VALUES (?, ?, ?, ?)`,
           [user.id, user.name, type, body],
         );
         ack?.(true);

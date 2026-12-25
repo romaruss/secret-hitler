@@ -4,8 +4,8 @@ import fastifyHelmet from '@fastify/helmet';
 import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
 import { Server } from 'socket.io';
+import { closeDatabase, databaseDriver } from './db/index.js';
 import { migrate } from './db/migrate.js';
-import { pool } from './db/pool.js';
 import { env, isProduction } from './env.js';
 import { registerRoutes } from './http/routes.js';
 import { logger } from './logger.js';
@@ -77,14 +77,14 @@ const start = async (): Promise<void> => {
 
   await app.listen({ port: env.PORT, host: env.HOST });
   logger.info(
-    `Secret Hitler Online listening on http://${env.HOST}:${env.PORT} (${isProduction ? 'production' : env.NODE_ENV})`,
+    `Secret Hitler Online listening on http://${env.HOST}:${env.PORT} (${isProduction ? 'production' : env.NODE_ENV}, database: ${databaseDriver})`,
   );
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info(`Received ${signal}, shutting down`);
     io.close();
     await app.close();
-    await pool.end();
+    await closeDatabase();
     process.exit(0);
   };
 

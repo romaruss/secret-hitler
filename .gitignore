@@ -5,6 +5,10 @@ coverage/
 .env.*
 !.env.example
 *.log
+data/
+*.db
+*.db-shm
+*.db-wal
 .DS_Store
 .vscode/
 .idea/

@@ -4,7 +4,7 @@
   "description": "Modern online implementation of the Secret Hitler board game (TypeScript, Socket.IO 4, Fastify).",
   "type": "module",
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",

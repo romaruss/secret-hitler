@@ -1,83 +1,113 @@
 #s-game {
-	-webkit-touch-callout: none;
-	-webkit-user-select: none;
-	user-select: none;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 213, 86, 0.08), transparent 42%),
+    radial-gradient(circle at 8% 10%, rgba(227, 100, 79, 0.12), transparent 30%),
+    radial-gradient(circle at 92% 88%, rgba(120, 202, 215, 0.1), transparent 34%),
+    var(--charcoal-deep);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 #game-mat {
-	position: relative;
-	box-sizing: border-box;
-	height: 100%;
-	min-height: 600px;
-	padding-bottom: 44px;
-
-	overflow-y: scroll;
-	-webkit-overflow-scrolling: touch;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px 12px calc(124px + env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 #s-game.directive #game-mat {
-	padding-top: 44px;
+  padding-top: calc(68px + env(safe-area-inset-top, 0px));
 }
 
-/* DIRECTIVE */
+#players {
+  order: 2;
+}
 
 #directive {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	z-index: 9001;
-	width: 100%;
-	padding: 0 4px;
-	box-sizing: border-box;
-
-	height: 44px;
-	line-height: 44px;
-	text-align: center;
-	font-weight: 400;
-	font-size: 1.3em;
-
-	background-color: #393734;
-	color: #F7E2C0;
-	text-shadow: 0 4px 16px black;
-
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 9001;
+  width: 100%;
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  overflow: hidden;
+  font-size: clamp(0.8rem, 1.6vw, 0.98rem);
+  font-weight: 700;
+  line-height: 54px;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gold);
+  background: rgba(31, 29, 26, 0.88);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(14px);
 }
 
 #s-game:not(.directive) #directive {
-	display: none;
+  display: none;
 }
 
-/* PARTY */
+/* Desktop table layout: board in the centre, players on both sides. */
+@media (min-width: 1000px) {
+  #game-mat {
+    justify-content: flex-start;
+    padding: 72px 16px 124px;
+  }
 
-.fascist {
-	color: #9C0701;
-	background-color: #E3644F;
-	border-color: #9C0701 !important;
-}
-.fascist.danger {
-	color: #E3644F;
-	background-color: #9C0701;
+  #s-game.directive #game-mat {
+    padding-top: 70px;
+  }
+
+  #board-container {
+    order: 1;
+    margin: auto;
+  }
+
+  #players {
+    position: absolute;
+    inset: 70px 14px 66px;
+    z-index: 2;
+    order: 2;
+    pointer-events: none;
+  }
+
+  .player-section {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    width: min(260px, 22vw);
+    pointer-events: auto;
+  }
+
+  .player-section:not(.bottom) {
+    left: 0;
+  }
+
+  .player-section.bottom {
+    right: 0;
+  }
 }
 
-.liberal {
-	color: #2E6C87;
-	background-color: #78CAD7;
-	border-color: #2E6C87 !important;
-}
-.liberal.danger {
-	color: #73CBD9;
-	background-color: #2E6C87;
-}
-
-.liberal.image {
-	background-image: url(/image/liberal.png);
-}
-.fascist.image {
-	background-image: url(/image/fascist.png);
-}
-.hitler.image {
-	background-image: url(/image/hitler.png);
+@media (prefers-reduced-motion: reduce) {
+  #s-game,
+  #game-mat {
+    scroll-behavior: auto;
+  }
 }

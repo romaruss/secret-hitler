@@ -1,6 +1,6 @@
 # Secret Hitler Online
 
-A modern, self-hosted implementation of the [Secret Hitler](https://www.secrethitler.com/) board game for 5–10 players. Rewritten in TypeScript with a fully server-authoritative game engine, Socket.IO state synchronization and optional email accounts backed by PostgreSQL.
+A modern, self-hosted implementation of the [Secret Hitler](https://www.secrethitler.com/) board game for 5–10 players. Rewritten in TypeScript with a fully server-authoritative game engine, Socket.IO state synchronization and optional email accounts backed by PostgreSQL or SQLite.
 
 ## Highlights
 
@@ -16,9 +16,9 @@ A modern, self-hosted implementation of the [Secret Hitler](https://www.secrethi
 
 | Layer    | Technology                                 |
 | -------- | ------------------------------------------ |
-| Runtime  | Node.js 20.11+ (ES Modules)                |
+| Runtime  | Node.js 22.13+ (ES Modules)                |
 | Server   | Fastify 5, Socket.IO 4                     |
-| Database | PostgreSQL 14+ (`pg` connection pool)      |
+| Database | PostgreSQL 14+ or SQLite 3.35+             |
 | Client   | TypeScript, Vite 7                         |
 | Tooling  | ESLint 9 (flat config), Prettier, Vitest 4 |
 | Schema   | Zod 4, deterministic RNG via `seedrandom`  |
@@ -38,14 +38,24 @@ To stop and remove the database volume as well:
 docker compose down -v
 ```
 
+### SQLite instead of PostgreSQL
+
+To run without a separate database container, use the SQLite Compose file. Data is persisted in the `sqlite_data` volume:
+
+```bash
+docker compose -f docker-compose.sqlite.yml up --build
+docker compose -f docker-compose.sqlite.yml down -v   # also deletes the SQLite data
+```
+
 ## Local development
 
-Prerequisites: Node.js 20.11+ and a PostgreSQL 14+ database.
+Prerequisites: Node.js 22.13+ and either a PostgreSQL 14+ database or a local SQLite file.
 
 ```bash
 npm install
 cp .env.example .env
-# create the database and point DATABASE_URL at it
+# PostgreSQL: create the database and point DATABASE_URL at it
+# SQLite: set DATABASE_URL=sqlite:./data/secret-hitler.db (no server needed)
 npm run db:migrate
 npm run dev
 ```
@@ -63,24 +73,31 @@ npm start          # serves API, sockets and static client on PORT
 
 Environment variables are validated with Zod at startup. See `.env.example`. `HOST_PORT` is read by Docker Compose only; inside the container the app always listens on `PORT=3000`.
 
-| Variable              | Default                                                         | Description                                                      |
-| --------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `NODE_ENV`            | `development`                                                   | `development`, `test` or `production`.                           |
-| `PORT`                | `3000`                                                          | HTTP port.                                                       |
-| `HOST`                | `0.0.0.0`                                                       | Bind address.                                                    |
-| `LOG_LEVEL`           | `info`                                                          | `debug`, `info`, `warn`, `error`.                                |
-| `PUBLIC_URL`          | `http://localhost:3039`                                         | Public origin; also enables HSTS/HTTPS upgrades when `https://`. |
-| `HOST_PORT`           | `3039`                                                          | Docker Compose host port mapped to container port 3000.          |
-| `DATABASE_URL`        | `postgres://secrethitler:change-me@localhost:5432/secrethitler` | PostgreSQL connection string.                                    |
-| `MIN_PLAYERS`         | `5`                                                             | Minimum players to start (3 allowed for quick testing).          |
-| `START_DELAY_SECONDS` | `30`                                                            | Countdown once enough players joined.                            |
-| `SMTP_HOST`           | unset                                                           | If unset, email passcodes are printed to the server log.         |
-| `SMTP_PORT`           | `587`                                                           | SMTP port.                                                       |
-| `SMTP_USER`           | unset                                                           | SMTP username.                                                   |
-| `SMTP_PASS`           | unset                                                           | SMTP password.                                                   |
-| `SMTP_FROM`           | `Secret Hitler Online <hello@example.com>`                      | Sender address.                                                  |
+| Variable              | Default                                                         | Description                                                                |
+| --------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `NODE_ENV`            | `development`                                                   | `development`, `test` or `production`.                                     |
+| `PORT`                | `3000`                                                          | HTTP port.                                                                 |
+| `HOST`                | `0.0.0.0`                                                       | Bind address.                                                              |
+| `LOG_LEVEL`           | `info`                                                          | `debug`, `info`, `warn`, `error`.                                          |
+| `PUBLIC_URL`          | `http://localhost:3039`                                         | Public origin; also enables HSTS/HTTPS upgrades when `https://`.           |
+| `HOST_PORT`           | `3039`                                                          | Docker Compose host port mapped to container port 3000.                    |
+| `DATABASE_URL`        | `postgres://secrethitler:change-me@localhost:5432/secrethitler` | PostgreSQL URL or `sqlite:<path>`; the driver is inferred from the scheme. |
+| `MIN_PLAYERS`         | `5`                                                             | Minimum players to start (3 allowed for quick testing).                    |
+| `START_DELAY_SECONDS` | `30`                                                            | Countdown once enough players joined.                                      |
+| `SMTP_HOST`           | unset                                                           | If unset, email passcodes are printed to the server log.                   |
+| `SMTP_PORT`           | `587`                                                           | SMTP port.                                                                 |
+| `SMTP_USER`           | unset                                                           | SMTP username.                                                             |
+| `SMTP_PASS`           | unset                                                           | SMTP password.                                                             |
+| `SMTP_FROM`           | `Secret Hitler Online <hello@example.com>`                      | Sender address.                                                            |
 
-If PostgreSQL is unreachable the server still starts: games work in memory, but accounts and stats are unavailable and a warning is logged.
+### Database backends
+
+The backend is selected at install/configuration time by `DATABASE_URL`:
+
+- `postgres://…` or `postgresql://…` uses the `pg` connection pool (recommended for larger deployments and multiple app instances).
+- `sqlite:<path>` uses Node's built-in SQLite driver. No database server is required; relative paths are resolved from the working directory and parent directories are created automatically. `sqlite::memory:` is available for ephemeral runs.
+
+Both drivers share the same queries and are migrated automatically on startup with the matching schema. If PostgreSQL is unreachable the server still starts: games work in memory, but accounts and stats are unavailable and a warning is logged. SQLite is embedded and synchronous, which is ideal for small self-hosted games; a bad path or permissions error is a fatal configuration error. Because game rooms live in memory, both setups run as a single app process unless you add a shared Socket.IO adapter.
 
 ## Authentication
 
@@ -110,7 +127,7 @@ Tokens are random 256-bit secrets; only their SHA-256 hash is stored, with a 30-
 shared/            Protocol types shared by server and client
 server/src/
   auth/            Guest/email authentication, tokens, SMTP mailer
-  db/              Pool, schema.sql and migration runner
+  db/              Driver selection (PostgreSQL/SQLite), schemas, migration runner
   game/            Pure rules engine, deck, RNG, constants
   http/            Fastify routes
   rooms/           Room lifecycle, broadcasting, persistence
@@ -121,7 +138,7 @@ client/src/
   api.ts           Auth HTTP calls
   socket.ts        Typed Socket.IO client
   session.ts       Token storage
-server/tests/      Engine unit tests
+server/tests/      Engine and SQLite database tests
 ```
 
 ## Game engine notes

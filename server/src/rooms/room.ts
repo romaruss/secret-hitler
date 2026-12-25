@@ -8,7 +8,7 @@ import type {
   SocketData,
 } from '../../../shared/protocol.js';
 import { incrementStat } from '../auth/service.js';
-import { query } from '../db/pool.js';
+import { nowIso, query } from '../db/index.js';
 import type { GameEngine } from '../game/engine.js';
 import { GameError } from '../game/engine.js';
 import { logger } from '../logger.js';
@@ -379,26 +379,29 @@ export class GameRoom {
   private async persistStart(): Promise<void> {
     const playerIds = this.engine.players.map((player) => player.uid).join(',');
     const playerNames = this.engine.players.map((player) => player.name).join(',');
+    const now = nowIso();
     try {
       await query(
-        `INSERT INTO games (id, state, started_at, player_count, player_ids, player_names, start_index, version)
-         VALUES ($1, 1, now(), $2, $3, $4, $5, $6)
+        `INSERT INTO games (id, state, started_at, player_count, player_ids, player_names, start_index, version, updated_at)
+         VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (id) DO UPDATE SET
-           state = EXCLUDED.state,
-           started_at = EXCLUDED.started_at,
-           player_count = EXCLUDED.player_count,
-           player_ids = EXCLUDED.player_ids,
-           player_names = EXCLUDED.player_names,
-           start_index = EXCLUDED.start_index,
-           version = EXCLUDED.version,
-           updated_at = now()`,
+           state = excluded.state,
+           started_at = excluded.started_at,
+           player_count = excluded.player_count,
+           player_ids = excluded.player_ids,
+           player_names = excluded.player_names,
+           start_index = excluded.start_index,
+           version = excluded.version,
+           updated_at = excluded.updated_at`,
         [
           this.gid,
+          now,
           this.engine.players.length,
           playerIds,
           playerNames,
           this.engine.presidentIndex,
           '2.0.0',
+          now,
         ],
       );
     } catch (error) {
@@ -408,25 +411,28 @@ export class GameRoom {
 
   private async persistFinish(): Promise<void> {
     const snapshot = this.engine.snapshotFor(-1);
+    const now = nowIso();
     try {
       await query(
         `UPDATE games SET
            state = 2,
-           finished_at = now(),
-           enacted_liberal = $2,
-           enacted_fascist = $3,
-           liberal_victory = $4,
-           win_method = $5,
-           history = $6,
-           updated_at = now()
-         WHERE id = $1`,
+           finished_at = ?,
+           enacted_liberal = ?,
+           enacted_fascist = ?,
+           liberal_victory = ?,
+           win_method = ?,
+           history = ?,
+           updated_at = ?
+         WHERE id = ?`,
         [
-          this.gid,
+          now,
           this.engine.enactedLiberal,
           this.engine.enactedFascist,
           this.engine.winner === 'liberal' ? true : this.engine.winner === 'fascist' ? false : null,
           this.engine.winMethod,
           JSON.stringify(snapshot.history),
+          now,
+          this.gid,
         ],
       );
     } catch (error) {

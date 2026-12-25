@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#383633" />
+    <meta
+      name="description"
+      content="Secret Hitler Online — a dramatic hidden-role game of political intrigue and betrayal for 5–10 players."
+    />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Secret Hitler Online</title>
     <link rel="icon" type="image/png" href="/image/hitler.png" />
@@ -18,73 +23,76 @@
     <link href="/css/game/cards.css" rel="stylesheet" />
   </head>
   <body>
-    <img class="wordmark" src="/image/wordmark.png" alt="Secret Hitler" />
-
     <section id="s-welcome" style="display: none">
       <div id="welcome-splash">
-        <div class="section">
-          <h1>Can you find and stop the...</h1>
-        </div>
-        <img class="wordmark" src="/image/wordmark.png" alt="Secret Hitler" />
-        <div class="section">
-          <h2>
-            A dramatic game of political intrigue and betrayal set in 1930's Germany. Players are
-            secretly divided into two teams &mdash; liberals and fascists.
-          </h2>
-          <h2>
-            Known only to each other, the fascists coordinate to sow distrust and install their
-            cold-blooded leader. The liberals must find and stop the Secret Hitler before it's too
-            late.
-          </h2>
-          <h3>Now adapted for online play.</h3>
+        <div class="section hero">
+          <p class="kicker">A game of political intrigue &amp; betrayal</p>
+          <h1 class="hero-question">Can you find and stop the...</h1>
+          <img class="wordmark" src="/image/wordmark.png" alt="Secret Hitler" />
+          <p class="hero-tagline">
+            A dramatic game set in 1930's Germany. Players are secretly divided into two teams
+            &mdash; liberals and fascists. Known only to each other, the fascists coordinate to sow
+            distrust and install their cold-blooded leader. The liberals must find and stop the
+            Secret Hitler before it's too late.
+          </p>
+          <p class="hero-note">Now adapted for online play.</p>
         </div>
 
-        <div class="section">
-          <h1>Rules</h1>
-          Please familiarise yourself with the rules before playing. The best way to learn is to
-          watch a game played by the creators themselves:
-          <h2>
-            <a href="https://www.youtube.com/watch?v=xv8o3Rpovr0" target="_blank" rel="noreferrer"
-              >YouTube video</a
-            >
-          </h2>
-        </div>
-
-        <div class="section">
-          <h1>About</h1>
-          <h3>
+        <div class="welcome-grid">
+          <div class="section info-card rules">
+            <p class="card-eyebrow">Before you play</p>
+            <h2>Rules</h2>
+            <p>
+              Please familiarise yourself with the rules before playing. The best way to learn is to
+              watch a game played by the creators themselves.
+            </p>
             <a
-              href="https://creativecommons.org/licenses/by-nc/4.0/"
+              class="text-link"
+              href="https://www.youtube.com/watch?v=xv8o3Rpovr0"
               target="_blank"
               rel="noreferrer"
-              >Secret Hitler</a
+              >Watch the video &rarr;</a
             >
-            by Max Temkin, Mike Boxleiter, Tommy Maranges, and Mackenzie Schubert
-          </h3>
-          <h3>
-            Licensed under
-            <a
-              href="https://creativecommons.org/licenses/by-nc/4.0/"
-              target="_blank"
-              rel="noreferrer"
-              >Creative Commons BY-NC 4.0</a
-            >
-          </h3>
+          </div>
+
+          <div class="section info-card about">
+            <p class="card-eyebrow">Credits</p>
+            <h2>About</h2>
+            <p>
+              <a
+                href="https://creativecommons.org/licenses/by-nc/4.0/"
+                target="_blank"
+                rel="noreferrer"
+                >Secret Hitler</a
+              >
+              by Max Temkin, Mike Boxleiter, Tommy Maranges, and Mackenzie Schubert.
+            </p>
+            <p>
+              Licensed under
+              <a
+                href="https://creativecommons.org/licenses/by-nc/4.0/"
+                target="_blank"
+                rel="noreferrer"
+                >Creative Commons BY-NC 4.0</a
+              >.
+            </p>
+          </div>
         </div>
 
-        <hr />
-
-        <div class="section">
-          <h1>Ready to play?</h1>
-          <button id="start-playing" class="large">Let's Go!</button>
+        <div class="section cta">
+          <p class="kicker">Ready to play?</p>
+          <h2>Take your seat at the table.</h2>
+          <button id="start-playing" class="large" type="button">Let's Go!</button>
         </div>
       </div>
 
       <div id="welcome-signin" style="display: none">
+        <p class="kicker">Player access</p>
         <h1>Secret Hitler Online</h1>
         <div id="signin-start" class="sd-signin">
-          <button id="guest-login" class="large">Login as Guest</button>
-          <h3>or enter your email to begin</h3>
+          <button id="guest-login" class="large" type="button">Login as Guest</button>
+          <div class="auth-divider"><span>or continue with email</span></div>
+          <label class="field-label" for="i-signin-email">Email address</label>
           <input
             class="full input-signin"
             id="i-signin-email"
@@ -94,10 +102,14 @@
             placeholder="example@email.com"
           />
           <div class="input-error mini"></div>
+          <button id="signin-email-submit" class="large" type="button">Continue</button>
         </div>
         <div id="signin-confirm" class="sd-signin" style="display: none">
           <h2>Welcome back, <span class="signin-email-address">a@a.a</span>!</h2>
-          <h3 class="faint">Wrong email? <button class="signin-restart">try again</button></h3>
+          <p class="faint">
+            Wrong email? <button class="link-button signin-restart" type="button">try again</button>
+          </p>
+          <label class="field-label" for="i-signin-passkey">6-digit passcode</label>
           <input
             class="full input-signin"
             id="i-signin-passkey"
@@ -105,14 +117,20 @@
             inputmode="numeric"
             maxlength="6"
             autocomplete="one-time-code"
-            placeholder="6-digit passcode"
+            placeholder="••••••"
           />
           <div class="input-error mini"></div>
-          <h3>Your passcode has been emailed to you. Please enter it to complete your sign in.</h3>
+          <button id="signin-passkey-submit" class="large" type="button">Sign in</button>
+          <p class="faint">
+            Your passcode has been emailed to you. Enter it above to complete your sign in.
+          </p>
         </div>
         <div id="signin-register" class="sd-signin" style="display: none">
           <h2>Welcome, <span class="signin-email-address">a@a.a</span>!</h2>
-          <h3 class="faint">Wrong email? <button class="signin-restart">try again</button></h3>
+          <p class="faint">
+            Wrong email? <button class="link-button signin-restart" type="button">try again</button>
+          </p>
+          <label class="field-label" for="i-signin-name">Choose a username</label>
           <input
             class="full input-signin"
             id="i-signin-name"
@@ -121,21 +139,22 @@
             placeholder="username"
           />
           <div class="input-error mini"></div>
-          <h3 class="faint">Provide 3-12 letters, numbers, and underscores</h3>
+          <button id="signin-register-submit" class="large" type="button">Create account</button>
+          <p class="faint">3-12 letters, numbers, and underscores.</p>
         </div>
         <div id="signin-error" class="input-error"></div>
-        <div class="section" style="margin-top: 32px">
-          <button id="signin-back" class="large">&larr; back</button>
-        </div>
+        <button id="signin-back" class="large ghost" type="button">&larr; Back</button>
       </div>
     </section>
 
     <section id="s-lobby" style="display: none">
-      <h1>Waiting for players</h1>
-      <h2><span id="lobby-player-summary">? of ?</span> max players</h2>
-      <h3 id="lobby-countdown"></h3>
-      <hr />
-      <div id="lobby-players"></div>
+      <div class="lobby-card">
+        <p class="kicker">Game lobby</p>
+        <h1>Waiting for players</h1>
+        <h2><span id="lobby-player-summary">? of ?</span> max players</h2>
+        <h3 id="lobby-countdown"></h3>
+        <div id="lobby-players"></div>
+      </div>
     </section>
 
     <section id="s-game" style="display: none">
@@ -179,11 +198,11 @@
 
         <div id="cards-role">
           <div id="card-role" class="card">
-            <div class="description">Your secret role:</div>
+            <div class="description">Your secret role</div>
             <h3 class="label"></h3>
           </div>
           <div id="card-party" class="card">
-            <div class="description">Your party affiliation:</div>
+            <div class="description">Party affiliation</div>
             <h3 class="label"></h3>
           </div>
         </div>
@@ -203,11 +222,24 @@
         <div id="cards-options"></div>
       </div>
 
-      <div id="directive"></div>
+      <div id="directive" aria-live="polite"></div>
 
       <div id="chat-box">
-        <input id="i-chat" type="text" maxlength="500" placeholder="&#128172;" autocomplete="off" />
-        <div id="menu-button" class="chat-button"></div>
+        <input
+          id="i-chat"
+          type="text"
+          maxlength="500"
+          placeholder="Type a message..."
+          aria-label="Chat message"
+          autocomplete="off"
+        />
+        <div
+          id="menu-button"
+          class="chat-button"
+          role="button"
+          aria-label="Menu"
+          tabindex="0"
+        ></div>
       </div>
 
       <div id="overlay" style="display: none">
@@ -217,43 +249,48 @@
           <div class="front detail"></div>
         </div>
         <div id="overlay-menu" class="toggle-section front" style="display: none">
+          <p class="kicker">Game menu</p>
           <p id="version">Secret Hitler Online v2.0</p>
-          <button class="menu-feedback large">feedback</button>
-          <button id="menu-about" class="large">about</button>
-          <button id="menu-quit" class="large">quit</button>
-          <hr />
-          <button id="menu-cancel" class="large">cancel</button>
+          <button class="menu-feedback large" type="button">Feedback</button>
+          <button id="menu-about" class="large" type="button">About</button>
+          <button id="menu-quit" class="large" type="button">Quit</button>
+          <button id="menu-cancel" class="large ghost" type="button">Cancel</button>
         </div>
         <div id="overlay-feedback" class="toggle-section front" style="display: none">
+          <p class="kicker">Feedback</p>
           <h2>Send in your feedback</h2>
-          It's much appreciated!
-          <p><button class="menu-back large">cancel</button></p>
-          <hr />
-          <label>
-            Report type:
-            <select id="i-feedback-type">
-              <option selected disabled value="default">Select one</option>
-              <option>Feedback</option>
-              <option>Bug</option>
-              <option>Other</option>
-            </select>
-          </label>
+          <p class="faint">It's much appreciated!</p>
+          <label class="field-label" for="i-feedback-type">Report type</label>
+          <select id="i-feedback-type">
+            <option selected disabled value="default">Select one</option>
+            <option>Feedback</option>
+            <option>Bug</option>
+            <option>Other</option>
+          </select>
+          <label class="field-label" for="i-feedback-body">Message</label>
           <textarea
             class="full"
             id="i-feedback-body"
             maxlength="2000"
             placeholder="Enter your feedback"
           ></textarea>
-          <button id="feedback-submit" type="submit" class="large">submit</button>
+          <button id="feedback-submit" type="button" class="large">Submit feedback</button>
+          <button class="menu-back large ghost" type="button">Cancel</button>
         </div>
         <div id="overlay-about" class="toggle-section front" style="display: none">
+          <p class="kicker">Credits</p>
+          <h2>About the game</h2>
           <h4>Game design</h4>
-          Tommy Maranges<br />Mike Boxleiter<br />Max Temkin
+          <p>Tommy Maranges · Mike Boxleiter · Max Temkin</p>
           <h4>Graphic design</h4>
-          Mackenzie Schubert
+          <p>Mackenzie Schubert</p>
           <h4>Online adaptation</h4>
-          Kyle Coburn &mdash; modern rewrite
-          <h4><a href="https://github.com/romaruss/secret-hitler">Open Source on GitHub</a></h4>
+          <p>Kyle Coburn &mdash; modern rewrite</p>
+          <p>
+            <a href="https://github.com/romaruss/secret-hitler" target="_blank" rel="noreferrer"
+              >Open Source on GitHub &rarr;</a
+            >
+          </p>
         </div>
       </div>
     </section>

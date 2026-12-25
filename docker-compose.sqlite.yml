@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3039}
+      DATABASE_URL: sqlite:/app/data/secret-hitler.db
+      MIN_PLAYERS: ${MIN_PLAYERS:-5}
+      START_DELAY_SECONDS: ${START_DELAY_SECONDS:-30}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-Secret Hitler Online <hello@example.com>}
+    ports:
+      - '${HOST_PORT:-3039}:3000'
+    volumes:
+      - sqlite_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:

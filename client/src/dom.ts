@@ -74,32 +74,17 @@ export const toast = (message: string): void => {
   let node = byId('app-toast');
   if (!node) {
     node = el('div', {
-      attrs: { id: 'app-toast' },
+      className: 'app-toast',
+      attrs: { id: 'app-toast', role: 'status', 'aria-live': 'polite' },
     });
-    Object.assign(node.style, {
-      position: 'fixed',
-      top: '56px',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      zIndex: '9999',
-      background: '#393734',
-      color: '#F7E2C0',
-      padding: '10px 18px',
-      borderRadius: '6px',
-      boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-      maxWidth: '90vw',
-      textAlign: 'center',
-    } satisfies Partial<CSSStyleDeclaration>);
     document.body.append(node);
   }
   node.textContent = message;
-  node.style.display = '';
+  node.classList.add('visible');
   if (toastTimer) {
     clearTimeout(toastTimer);
   }
   toastTimer = setTimeout(() => {
-    if (node) {
-      node.style.display = 'none';
-    }
+    node?.classList.remove('visible');
   }, 3500);
 };
