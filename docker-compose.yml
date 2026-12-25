@@ -35,7 +35,33 @@ services:
       SMTP_FROM: ${SMTP_FROM:-Secret Hitler Online <hello@example.com>}
     ports:
       - '${HOST_PORT:-3039}:3000'
+    networks:
+      - default
+      - t3_proxy
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=t3_proxy'
+
+      # Router ESTERNO
+      - 'traefik.http.routers.secrethitler-rtr-ext.entrypoints=websecure'
+      - 'traefik.http.routers.secrethitler-rtr-ext.rule=Host(`secret-hitler.romaruss.freeddns.org`)'
+      - 'traefik.http.routers.secrethitler-rtr-ext.tls=true'
+      - 'traefik.http.routers.secrethitler-rtr-ext.middlewares=chain-external@file'
+      - 'traefik.http.routers.secrethitler-rtr-ext.service=secrethitler-svc'
+
+      # Router LOCALE
+      - 'traefik.http.routers.secrethitler-rtr-local.entrypoints=weblocal'
+      - 'traefik.http.routers.secrethitler-rtr-local.rule=Host(`secret-hitler.casaml`)'
+      - 'traefik.http.routers.secrethitler-rtr-local.middlewares=local-network-only@file'
+      - 'traefik.http.routers.secrethitler-rtr-local.service=secrethitler-svc'
+
+      - 'traefik.http.services.secrethitler-svc.loadbalancer.server.port=3000'
     restart: unless-stopped
 
 volumes:
   pgdata:
+
+networks:
+  default:
+  t3_proxy:
+    external: true
