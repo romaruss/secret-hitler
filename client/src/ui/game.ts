@@ -10,6 +10,7 @@ import type {
 import { byId, clear, $, el, must, setVisible, toast } from '../dom';
 import { getUser } from '../session';
 import { getSocket } from '../socket';
+import { openProfileDialog } from './profile';
 
 const roleClass = (role: Role): string => {
   if (role === 'hitler') {
@@ -781,6 +782,7 @@ export const createGame = (): GameView => {
     }
   });
 
+  byId('menu-rename')?.addEventListener('click', openProfileDialog);
   byId('menu-about')?.addEventListener('click', () => showOverlaySection('about'));
   byId('menu-cancel')?.addEventListener('click', () => hideOverlay());
 

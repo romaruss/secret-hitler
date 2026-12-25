@@ -18,7 +18,7 @@ describe('sqlite database backend', () => {
         await migrate();
         await migrate();
 
-        const { authenticateToken, incrementStat, loginGuest } =
+        const { authenticateToken, incrementStat, loginGuest, registerEmail, renameUser } =
           await import('../src/auth/service.js');
         const first = await loginGuest();
         const second = await loginGuest();
@@ -27,6 +27,18 @@ describe('sqlite database backend', () => {
         expect(await authenticateToken(first.token)).toMatchObject({ id: 1, guest: true });
         expect(await authenticateToken('invalid-token')).toBeNull();
 
+        const renamed = await renameUser(first.user.id, 'captain_1');
+        expect(renamed).toEqual({ id: 1, name: 'captain_1', guest: true });
+        expect(await authenticateToken(first.token)).toMatchObject({ name: 'captain_1' });
+
+        const registered = await registerEmail('captain@example.com', 'Alice');
+        const afterRegister = await renameUser(registered.user.id, 'alice_2');
+        expect(afterRegister).toMatchObject({ id: 3, name: 'alice_2', guest: false });
+        await expect(renameUser(second.user.id, 'ALICE_2')).rejects.toThrow(/already been taken/i);
+        await expect(renameUser(second.user.id, 'ab')).rejects.toThrow(/3-12/);
+        await expect(renameUser(second.user.id, 'admin1')).rejects.toThrow(/may not start/i);
+        expect(await renameUser(second.user.id, 'guest2')).toMatchObject({ name: 'guest2' });
+
         await incrementStat([first.user.id, second.user.id], 'started');
         const users = await db.query<{ id: number; is_guest: number; games_started: number }>(
           'SELECT id, is_guest, games_started FROM users ORDER BY id',
@@ -34,6 +46,7 @@ describe('sqlite database backend', () => {
         expect(users.map((user) => ({ ...user }))).toEqual([
           { id: 1, is_guest: 1, games_started: 1 },
           { id: 2, is_guest: 1, games_started: 1 },
+          { id: 3, is_guest: 0, games_started: 0 },
         ]);
       } finally {
         await db.closeDatabase();

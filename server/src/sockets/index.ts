@@ -1,4 +1,4 @@
-import { authenticateToken } from '../auth/service.js';
+import { AuthError, authenticateToken, renameUser } from '../auth/service.js';
 import { query } from '../db/index.js';
 import { logger } from '../logger.js';
 import type { RoomManager } from '../rooms/manager.js';
@@ -105,6 +105,28 @@ export const registerSockets = (io: GameServer, rooms: RoomManager): void => {
       const room = currentRoom(rooms, socket);
       if (room) {
         room.typing(socket, Boolean(payload?.on));
+      }
+    });
+
+    socket.on('profile:rename', async (payload, ack) => {
+      try {
+        const updated = await renameUser(user.id, payload?.name);
+        for (const peer of io.sockets.sockets.values()) {
+          const peerUser = peer.data.user;
+          if (peerUser?.id === updated.id) {
+            peerUser.name = updated.name;
+            peer.emit('auth:ok', { user: { ...peerUser } });
+          }
+        }
+        rooms.renamePlayer(updated.id, updated.name);
+        ack?.({ ok: true, user: updated });
+      } catch (error) {
+        if (error instanceof AuthError) {
+          ack?.({ ok: false, error: error.message });
+          return;
+        }
+        logger.error('Could not rename player', error);
+        ack?.({ ok: false, error: 'Unexpected server error' });
       }
     });
 

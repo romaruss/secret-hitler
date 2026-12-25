@@ -4,6 +4,7 @@ import { clearSession, getToken, saveSession } from './session';
 import { connectSocket, disconnectSocket } from './socket';
 import { createGame } from './ui/game';
 import { createLobby } from './ui/lobby';
+import { initProfile, setDisplayedName } from './ui/profile';
 import { initWelcome } from './ui/welcome';
 
 const lobbyView = createLobby();
@@ -42,6 +43,14 @@ const wireSocket = (token: string): void => {
     gameView.render(state);
   });
 
+  socket.on('auth:ok', (payload) => {
+    const token = getToken();
+    if (token) {
+      saveSession(token, payload.user);
+    }
+    setDisplayedName(payload.user.name);
+  });
+
   socket.on('chat:message', (message) => gameView.receiveChat(message));
   socket.on('chat:typing', (payload) => gameView.receiveTyping(payload));
   socket.on('notice', (payload) => toast(payload.message));
@@ -49,10 +58,12 @@ const wireSocket = (token: string): void => {
 
 const startSession = (result: AuthResult): void => {
   saveSession(result.token, result.user);
+  setDisplayedName(result.user.name);
   showView('lobby');
   wireSocket(result.token);
 };
 
+initProfile();
 initWelcome(startSession);
 
 const existingToken = getToken();

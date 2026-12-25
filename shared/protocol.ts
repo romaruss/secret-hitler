@@ -125,6 +125,8 @@ export interface AuthResult {
   user: PublicUser;
 }
 
+export type RenameResult = { ok: true; user: PublicUser } | { ok: false; error: string };
+
 export interface ClientToServerEvents {
   'lobby:join': () => void;
   'lobby:leave': () => void;
@@ -136,6 +138,7 @@ export interface ClientToServerEvents {
   ) => void;
   'game:power': (payload: { uid?: number }, ack?: (error?: string) => void) => void;
   'game:quit': (ack?: (error?: string) => void) => void;
+  'profile:rename': (payload: { name: string }, ack?: (result: RenameResult) => void) => void;
   'chat:send': (payload: { message: string }) => void;
   'chat:typing': (payload: { on: boolean }) => void;
   'feedback:send': (payload: { type: string; body: string }, ack?: (ok: boolean) => void) => void;

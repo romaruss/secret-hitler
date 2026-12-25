@@ -152,6 +152,13 @@
         <p class="kicker">Game lobby</p>
         <h1>Waiting for players</h1>
         <h2><span id="lobby-player-summary">? of ?</span> max players</h2>
+        <div class="lobby-profile">
+          <span class="lobby-profile-label">Playing as</span>
+          <strong id="lobby-profile-name" class="lobby-profile-name"></strong>
+          <button id="lobby-rename" class="link-button lobby-rename" type="button">
+            Change name
+          </button>
+        </div>
         <h3 id="lobby-countdown"></h3>
         <div id="lobby-players"></div>
       </div>
@@ -251,6 +258,8 @@
         <div id="overlay-menu" class="toggle-section front" style="display: none">
           <p class="kicker">Game menu</p>
           <p id="version">Secret Hitler Online v2.0</p>
+          <p id="menu-profile">Playing as <strong id="menu-profile-name"></strong></p>
+          <button id="menu-rename" class="large" type="button">Change name</button>
           <button class="menu-feedback large" type="button">Feedback</button>
           <button id="menu-about" class="large" type="button">About</button>
           <button id="menu-quit" class="large" type="button">Quit</button>
@@ -294,6 +303,38 @@
         </div>
       </div>
     </section>
+
+    <div id="profile-dialog" class="profile-dialog" style="display: none">
+      <div class="profile-dialog-backdrop" data-profile-close></div>
+      <div
+        class="profile-dialog-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-dialog-title"
+      >
+        <p class="kicker">Player profile</p>
+        <h2 id="profile-dialog-title">Change your name</h2>
+        <p class="profile-dialog-current">
+          Current name: <strong id="profile-current-name"></strong>
+        </p>
+        <label class="field-label" for="i-profile-name">New username</label>
+        <input
+          id="i-profile-name"
+          type="text"
+          maxlength="12"
+          autocomplete="username"
+          placeholder="username"
+        />
+        <div id="profile-error" class="input-error mini" role="alert"></div>
+        <p class="faint">
+          3-12 letters, numbers, and underscores. Your name updates in the lobby and current game.
+        </p>
+        <div class="profile-dialog-actions">
+          <button id="profile-save" class="large" type="button">Save name</button>
+          <button id="profile-cancel" class="large ghost" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

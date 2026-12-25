@@ -138,7 +138,47 @@
     border-radius: 24px;
   }
 
-  #lobby-players {
+.lobby-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  padding: 8px 16px;
+  font-size: 0.84rem;
+  color: rgba(33, 31, 28, 0.68);
+  background: rgba(33, 31, 28, 0.06);
+  border: 1px solid rgba(33, 31, 28, 0.12);
+  border-radius: 999px;
+}
+
+.lobby-profile-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(33, 31, 28, 0.48);
+}
+
+.lobby-profile-name {
+  max-width: min(190px, 45vw);
+  overflow: hidden;
+  font-weight: 800;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-rename {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+#lobby-players {
     grid-template-columns: 1fr;
   }
 }

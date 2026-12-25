@@ -84,6 +84,12 @@ export class RoomManager {
     return room;
   }
 
+  renamePlayer(uid: number, name: string): void {
+    for (const room of this.rooms.values()) {
+      room.renamePlayer(uid, name);
+    }
+  }
+
   leave(socket: GameSocket): void {
     const gid = socket.data.roomId;
     if (!gid) {

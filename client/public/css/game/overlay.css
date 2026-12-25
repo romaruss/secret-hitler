@@ -116,6 +116,16 @@
   box-shadow: 0 0 0 4px rgba(156, 7, 1, 0.25);
 }
 
+#menu-profile {
+  margin: 10px 0 4px;
+  font-size: 0.86rem;
+}
+
+#menu-profile strong {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
 #version {
   display: inline-block;
   margin: 0 0 8px;

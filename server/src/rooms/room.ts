@@ -75,6 +75,13 @@ export class GameRoom {
     return this.engine.getPlayerByUid(uid) != null;
   }
 
+  renamePlayer(uid: number, name: string): void {
+    if (!this.engine.renamePlayer(uid, name)) {
+      return;
+    }
+    this.broadcast();
+  }
+
   handleDisconnect(socket: GameSocket): void {
     const uid = socket.data.user?.id;
     if (uid == null) {

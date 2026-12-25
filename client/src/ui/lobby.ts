@@ -1,5 +1,6 @@
 import type { LobbySnapshot } from '@shared/protocol';
 import { byId, clear, el, setVisible } from '../dom';
+import { openProfileDialog } from './profile';
 
 const updateCountdown = (
   state: LobbySnapshot,
@@ -72,6 +73,8 @@ export const createLobby = (): { render: (state: LobbySnapshot) => void; reset: 
     }
     setVisible(byId('lobby-countdown'), true);
   };
+
+  byId('lobby-rename')?.addEventListener('click', openProfileDialog);
 
   window.addEventListener('beforeunload', (event) => {
     if (latest && latest.players.length > 0) {

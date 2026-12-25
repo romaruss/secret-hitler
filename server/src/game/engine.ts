@@ -165,6 +165,15 @@ export class GameEngine {
     return this.players.find((player) => player.uid === uid);
   }
 
+  renamePlayer(uid: number, name: string): boolean {
+    const player = this.getPlayerByUid(uid);
+    if (!player) {
+      return false;
+    }
+    player.name = name;
+    return true;
+  }
+
   getPlayerByIndex(index: number | null): EnginePlayer | undefined {
     if (index == null) {
       return undefined;
