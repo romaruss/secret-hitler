@@ -81,11 +81,12 @@ The repository includes a Render Blueprint (`render.yaml`) that runs the whole a
 Notes:
 
 - Keep a single instance: game rooms live in memory, so multiple instances would not share games.
+- Do not add `npm audit fix --force` to the build command: dependencies in `package-lock.json` are already clean, and forcing major upgrades during a deploy is unsafe. The build command must remain `npm ci --include=dev && npm run build` so TypeScript is available during the build even when `NODE_ENV=production`.
 - A free Render web service spins down after 15 minutes without traffic and wakes on the next request, so the first player may wait for a cold start. Active WebSocket traffic keeps it running.
 - Outbound SMTP ports are restricted on the free plan. Guest login works out of the box; email passcodes require an SMTP provider reachable from Render (or a custom HTTP email integration). Leave `SMTP_*` unset to log passcodes to the server console.
 - If you attach a custom domain, set `PUBLIC_URL=https://your-domain` manually. To change regions or service size, edit `render.yaml` before creating the Blueprint.
 
-Manual setup without a Blueprint uses the same values: build `npm ci && npm run build`, start `npm start`, health check `/api/health`, `NODE_ENV=production`, `DATABASE_URL=<Postgres URL>`, and Node 24.
+Manual setup without a Blueprint uses the same values: build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`, `NODE_ENV=production`, `DATABASE_URL=<Postgres URL>`, and Node 24.
 
 ## Configuration
 
