@@ -1,6 +1,37 @@
 # Secret Hitler Online
 
+**Live site:** <https://secret-hitler-online-wgh8.onrender.com>
+
 A modern, self-hosted implementation of the [Secret Hitler](https://www.secrethitler.com/) board game for 5–10 players. Rewritten in TypeScript with a fully server-authoritative game engine, Socket.IO state synchronization and optional email accounts backed by PostgreSQL or SQLite.
+
+## Screenshots
+
+![Welcome screen](docs/screenshots/welcome.png)
+
+| Lobby                                                  | In-game voting                                 |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| ![Lobby with four players](docs/screenshots/lobby.png) | ![Voting in a game](docs/screenshots/game.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="300">
+</p>
+
+## Live demo
+
+The app is deployed at [secret-hitler-online-wgh8.onrender.com](https://secret-hitler-online-wgh8.onrender.com). It runs as a single Render web service backed by a Neon PostgreSQL database. Render's free plan spins the service down after 15 minutes without traffic, so the first visit afterwards can take about a minute while it wakes up. Accounts and stats stay in Neon; an in-progress room lives in server memory.
+
+## What changed from the original project
+
+This is a full rewrite of [romaruss/secret-hitler](https://github.com/romaruss/secret-hitler). The main changes are:
+
+- **Modern TypeScript stack:** Fastify 5, Socket.IO 4, Vite 7, Zod validation and vanilla TypeScript on the client — no jQuery.
+- **Server-authoritative rules engine:** clients only send intents; the server validates every move and sends each player a personalized snapshot, so refreshes and reconnects are safe.
+- **Rebuilt responsive UI:** a new visual identity and mobile layout for the welcome, lobby and game screens, including role reveal, board tracks, player states, voting cards, chat and feedback.
+- **Database layer and persistence:** PostgreSQL and SQLite drivers share the same schema and migration runner, with parameterized queries and persistent accounts and game statistics. SQLite allows a zero-dependency self-hosted setup.
+- **Authentication and security:** guest login, optional email accounts with 6-digit passcodes, hashed tokens and passcodes, input validation, Helmet CSP/HSTS, escaped user content and no hardcoded credentials.
+- **Deployment:** Docker Compose setups for PostgreSQL and SQLite, plus a Render Blueprint with health check, HTTPS configuration from `RENDER_EXTERNAL_URL` and a production build that keeps build-time dev dependencies available.
+- **Testing and tooling:** Vitest tests for the rules engine and database, an automated five-player smoke game, ESLint, Prettier and type-checking; the dependency audit is clean.
+- **Bug fixes:** fixed the original's incompatible Socket.IO versions, broken static asset paths and reconnecting `pg.Client` per query.
 
 ## Highlights
 
@@ -76,7 +107,7 @@ The repository includes a Render Blueprint (`render.yaml`) that runs the whole a
 1. Create a free PostgreSQL database on [Neon](https://neon.tech) and copy its connection string. Render's free web service has an ephemeral disk, so SQLite would lose data on every restart or deploy; Neon keeps accounts and stats persistent.
 2. In Render, choose **New → Blueprint**, connect the GitHub repository `romaruss/secret-hitler` and approve the `render.yaml` service.
 3. When prompted for `DATABASE_URL`, paste the Neon PostgreSQL connection string (for example `postgresql://user:password@host/db?sslmode=require`).
-4. After the first deploy, open the generated `https://<service>.onrender.com` URL. `PUBLIC_URL` automatically falls back to Render's `RENDER_EXTERNAL_URL`, which enables HTTPS/HSTS and the correct CSP.
+4. After the first deploy, open the generated `https://<service>.onrender.com` URL (this deployment: <https://secret-hitler-online-wgh8.onrender.com>). `PUBLIC_URL` automatically falls back to Render's `RENDER_EXTERNAL_URL`, which enables HTTPS/HSTS and the correct CSP.
 
 Notes:
 
@@ -169,7 +200,3 @@ server/tests/      Engine and SQLite database tests
 - When fewer than three policies remain at the end of a legislative session, the remaining deck is shuffled together with the discard pile; the same check happens before revealing a forced policy.
 - A veto accepted by the president returns the policies to the deck and advances the turn; an override forces the chancellor to enact.
 - Hitler wins immediately when elected chancellor after three fascist policies, or when the fascists enact six policies. Liberals win with five liberal policies or by assassinating Hitler.
-
-## Differences from the original project
-
-This is a full rewrite of [romaruss/secret-hitler](https://github.com/romaruss/secret-hitler). It fixes the original's blocking issues (incompatible Socket.IO versions, broken static asset paths, reconnecting `pg.Client` per query), removes the hardcoded credentials, parameterizes every SQL query, escapes all user content, and moves game rules into a tested, framework-independent engine. The client no longer relies on jQuery and increments state locally; it renders immutable snapshots provided by the server.
