@@ -1,12 +1,14 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+const defaultPublicUrl = process.env.RENDER_EXTERNAL_URL?.trim() || 'http://localhost:3000';
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
-  PUBLIC_URL: z.string().default('http://localhost:3000'),
+  PUBLIC_URL: z.string().default(defaultPublicUrl),
   DATABASE_URL: z
     .string()
     .min(1)

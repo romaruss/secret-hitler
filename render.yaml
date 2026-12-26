@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: secret-hitler-online
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: master
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: DATABASE_URL
+        sync: false
+      - key: MIN_PLAYERS
+        value: '5'
+      - key: START_DELAY_SECONDS
+        value: '30'

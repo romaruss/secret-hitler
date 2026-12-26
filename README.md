@@ -69,6 +69,24 @@ npm run build      # compiles server -> dist/server and client -> dist/client
 npm start          # serves API, sockets and static client on PORT
 ```
 
+## Deploy on Render (free)
+
+The repository includes a Render Blueprint (`render.yaml`) that runs the whole app as one free Node web service with auto-deploy from `master`.
+
+1. Create a free PostgreSQL database on [Neon](https://neon.tech) and copy its connection string. Render's free web service has an ephemeral disk, so SQLite would lose data on every restart or deploy; Neon keeps accounts and stats persistent.
+2. In Render, choose **New → Blueprint**, connect the GitHub repository `romaruss/secret-hitler` and approve the `render.yaml` service.
+3. When prompted for `DATABASE_URL`, paste the Neon PostgreSQL connection string (for example `postgresql://user:password@host/db?sslmode=require`).
+4. After the first deploy, open the generated `https://<service>.onrender.com` URL. `PUBLIC_URL` automatically falls back to Render's `RENDER_EXTERNAL_URL`, which enables HTTPS/HSTS and the correct CSP.
+
+Notes:
+
+- Keep a single instance: game rooms live in memory, so multiple instances would not share games.
+- A free Render web service spins down after 15 minutes without traffic and wakes on the next request, so the first player may wait for a cold start. Active WebSocket traffic keeps it running.
+- Outbound SMTP ports are restricted on the free plan. Guest login works out of the box; email passcodes require an SMTP provider reachable from Render (or a custom HTTP email integration). Leave `SMTP_*` unset to log passcodes to the server console.
+- If you attach a custom domain, set `PUBLIC_URL=https://your-domain` manually. To change regions or service size, edit `render.yaml` before creating the Blueprint.
+
+Manual setup without a Blueprint uses the same values: build `npm ci && npm run build`, start `npm start`, health check `/api/health`, `NODE_ENV=production`, `DATABASE_URL=<Postgres URL>`, and Node 24.
+
 ## Configuration
 
 Environment variables are validated with Zod at startup. See `.env.example`. `HOST_PORT` is read by Docker Compose only; inside the container the app always listens on `PORT=3000`.
